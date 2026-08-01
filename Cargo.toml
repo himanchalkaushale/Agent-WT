@@ -1,0 +1,46 @@
+[package]
+name = "agentwt"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Safe, cross-platform Git worktrees for coding agents"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "agentwt"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agentwt"
+path = "src/main.rs"
+
+[dependencies]
+blake3 = "1"
+bstr = "1"
+clap = { version = "4.6", features = ["derive"] }
+clap_complete = "4.6"
+fs2 = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.30", features = ["process", "signal", "fs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading"
+] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,111 @@
+# -----------------------------------------------------------------------------
+# Rust build output
+# -----------------------------------------------------------------------------
+/target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Keep the application lockfile for reproducible builds and releases.
+!/Cargo.lock
+
+# -----------------------------------------------------------------------------
+# Local environment files and secrets
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+!.env.*.sample
+!.env.*.template
+
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets.*
+credentials.*
+!secrets.example.*
+!secrets.sample.*
+!credentials.example.*
+!credentials.sample.*
+
+# Local-only agent/editor settings. Shared rules and commands elsewhere in
+# these directories may still be committed.
+**/.claude/settings.local.json
+**/.cursor/*.local.*
+**/.codex/
+
+# agentwt repository configuration is intentionally NOT ignored:
+# .agentwt.toml
+
+# -----------------------------------------------------------------------------
+# Editors and IDEs
+# -----------------------------------------------------------------------------
+/.vscode/
+/.idea/
+*.code-workspace
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+*~
+
+# -----------------------------------------------------------------------------
+# Operating-system metadata
+# -----------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# -----------------------------------------------------------------------------
+# Logs, temporary files, and local test output
+# -----------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.pid
+*.pid.lock
+/.tmp/
+/tmp/
+/test-results/
+/coverage/
+/coverage-*/
+/tarpaulin-report.html
+/cobertura.xml
+
+# -----------------------------------------------------------------------------
+# Generated release and completion artifacts
+# -----------------------------------------------------------------------------
+/agentwt.exe
+/agentwt
+/agentwt-*.zip
+/agentwt-*.tar.gz
+/SHA256SUMS
+/completions/
+/agentwt.bash
+/_agentwt
+/agentwt.fish
+/agentwt.ps1
+
+# -----------------------------------------------------------------------------
+# Local Cargo overrides (shared .cargo/config.toml remains trackable)
+# -----------------------------------------------------------------------------
+/.cargo/config.local.toml
+/.cargo/credentials
+/.cargo/credentials.toml

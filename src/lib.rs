@@ -1,0 +1,13 @@
+pub mod agent;
+pub mod cli;
+pub mod config;
+pub mod error;
+pub mod git;
+pub mod migration;
+pub mod platform;
+pub mod session;
+pub mod state;
+pub mod terminal;
+pub mod worktree;
+
+pub use error::{Error, Result};
