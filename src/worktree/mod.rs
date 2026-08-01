@@ -435,6 +435,15 @@ impl Service {
         let mut state = self.store.load()?;
         let i = session_index(&state, &args.name)
             .ok_or_else(|| Error::SessionNotFound(args.name.clone()))?;
+        if clear_stale_runner(&mut state.sessions[i]) {
+            state.sessions[i].last_result = "stale-runner-cleared".into();
+            self.store.save(&state)?;
+            println!(
+                "cleared stale runner record for `{}`; no process was terminated",
+                args.name
+            );
+            return Ok(());
+        }
         let pid = state.sessions[i].runner_pid.ok_or_else(|| {
             Error::Safety(format!(
                 "session `{}` has no recorded running agent",
@@ -853,6 +862,19 @@ fn ensure_target_safe(target: &Path, worktrees: &[WorktreeRecord]) -> Result<()>
     Ok(())
 }
 
+fn clear_stale_runner(session: &mut SessionRecord) -> bool {
+    let (Some(pid), Some(expected_identity)) = (session.runner_pid, session.process_identity)
+    else {
+        return false;
+    };
+    if crate::platform::process_identity(pid) == Some(expected_identity) {
+        return false;
+    }
+    session.runner_pid = None;
+    session.process_identity = None;
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -864,5 +886,32 @@ mod tests {
         for bad in ["", "../x", "a/b", "bad.lock", "a..b", "x "] {
             assert!(validate_name(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn stale_runner_record_is_cleared_without_touching_the_reused_pid() {
+        let pid = std::process::id();
+        let current_identity = crate::platform::process_identity(pid).unwrap();
+        let mut session = SessionRecord {
+            id: "id".into(),
+            slug: "test".into(),
+            path: NativePath::new(Path::new(".")),
+            branch: "agent/test".into(),
+            base_branch: "main".into(),
+            remote: "origin".into(),
+            base_commit: "commit".into(),
+            platform: std::env::consts::OS.into(),
+            agent: "codex".into(),
+            created_at: 0,
+            last_sync_at: None,
+            runner_pid: Some(pid),
+            process_identity: Some(current_identity.wrapping_add(1)),
+            migrated_paths: vec![],
+            last_result: "running".into(),
+        };
+
+        assert!(clear_stale_runner(&mut session));
+        assert_eq!(session.runner_pid, None);
+        assert_eq!(session.process_identity, None);
     }
 }

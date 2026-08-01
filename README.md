@@ -478,6 +478,198 @@ Session names should be simple slugs such as `auth-refactor`, `issue_42`, or `te
 
 ## Common workflows
 
+### Complete parallel-development workflow
+
+The following example uses three Codex agents to develop sorting, searching, and tree features independently. Run `agentwt` commands from the main repository unless a step explicitly says otherwise.
+
+First, confirm that the main checkout contains a committed starting point:
+
+```console
+git status
+git add -A
+git commit -m "Save project before parallel agent work"
+```
+
+Create three isolated sessions:
+
+```console
+agentwt start sorting --agent codex
+agentwt start searching --agent codex
+agentwt start trees --agent codex
+agentwt list --status
+```
+
+`start` creates a new branch and worktree. Do not use it to restart an existing session. If a terminal was closed while its worktree still exists, reopen it instead:
+
+```console
+agentwt open sorting --agent
+agentwt open searching --agent
+agentwt open trees --agent
+```
+
+Open a normal shell in an existing worktree without launching its agent:
+
+```console
+agentwt open sorting
+```
+
+Each agent should test and commit its work on its own branch before integration. From the corresponding worktree, use the project's normal verification commands and create a commit:
+
+```console
+npm test
+npm run lint
+npm run build
+git add -A
+git commit -m "Implement sorting algorithms and visualizer"
+```
+
+Repeat that step in the searching and trees worktrees with appropriate commit messages. A clean main checkout does not prove that linked worktrees are committed. Inspect all branch-only commits from the main checkout:
+
+```console
+git log --oneline main..agent/sorting
+git log --oneline main..agent/searching
+git log --oneline main..agent/trees
+```
+
+If a merge says `Already up to date` but an agent visibly changed files, inspect that agent's worktree. The changes are probably uncommitted:
+
+```console
+git -C "../.AlgoVisualizer.agentwt/sorting" status --short
+```
+
+After all agent work is committed, switch to the main checkout and merge one branch at a time:
+
+```console
+git switch main
+git merge --no-ff agent/sorting -m "Merge sorting algorithms"
+git merge --no-ff agent/searching -m "Merge searching algorithms"
+git merge --no-ff agent/trees -m "Merge tree algorithms"
+```
+
+`agentwt` deliberately does not perform these merges. Keeping integration as an explicit Git operation prevents an agent session from unexpectedly changing the main branch.
+
+If a merge reports conflicts, do not begin the next merge. Inspect and resolve the current operation first:
+
+```console
+git status
+# edit each unmerged file and preserve the intended changes from both branches
+git add -A
+git commit
+```
+
+To abandon only the current unfinished merge and return to the state before it began:
+
+```console
+git merge --abort
+```
+
+After all merges, verify the combined application and push the main branch when a remote is configured:
+
+```console
+npm test
+npm run lint
+npm run build
+git push origin main
+```
+
+Finally, preview and remove the finished sessions:
+
+```console
+agentwt cleanup sorting --dry-run
+agentwt cleanup sorting --yes
+agentwt cleanup searching --yes
+agentwt cleanup trees --yes
+```
+
+Cleanup removes the linked worktree and its `agent/<name>` branch. Code already merged into `main` remains in `main`.
+
+### Test multiple web worktrees on different localhost ports
+
+Each worktree is a separate project directory, so install its dependencies separately. For a Vite project, open one ordinary terminal per session and give each development server a unique port:
+
+```console
+agentwt open sorting
+# in the new sorting terminal
+npm install
+npm run dev -- --port 5173 --strictPort
+```
+
+```console
+agentwt open searching
+# in the new searching terminal
+npm install
+npm run dev -- --port 5174 --strictPort
+```
+
+```console
+agentwt open trees
+# in the new trees terminal
+npm install
+npm run dev -- --port 5175 --strictPort
+```
+
+The three versions are then available independently at:
+
+| Session | URL |
+|---|---|
+| Sorting | `http://localhost:5173` |
+| Searching | `http://localhost:5174` |
+| Trees | `http://localhost:5175` |
+
+Press `Ctrl+C` in each development-server terminal to stop it. `agentwt stop <name>` supervises the recorded coding-agent process; it does not manage unrelated development servers launched from a separate shell.
+
+### Start when only generated or ignored files are present
+
+The source safety check includes ignored files. Common generated entries such as `node_modules/`, `dist/`, and `*.tsbuildinfo` therefore cause `start` to report a dirty worktree even when ordinary `git status` looks clean.
+
+Inspect exactly what is present:
+
+```console
+git status --short
+git status --short --ignored
+```
+
+Short-status markers have these meanings:
+
+| Marker | Meaning |
+|---|---|
+| `M` | Modified tracked file |
+| `??` | Untracked file |
+| `!!` | Ignored file |
+
+If every reported item is a disposable dependency or build output, explicitly authorize creation:
+
+```console
+agentwt start sorting --agent codex --allow-dirty
+```
+
+Do not commit dependency/build directories merely to satisfy the check. Uncommitted source changes are not copied into the new worktree, so commit meaningful source changes before using `--allow-dirty`.
+
+### Clean up after a local-only merge
+
+Normal cleanup checks the session branch against its recorded `<remote>/<base>` reference. If the repository has no configured `origin`, or `main` was merged locally but not pushed, the remote reference may not exist even though the branch is an ancestor of local `main`.
+
+Check local ancestry explicitly:
+
+```console
+git merge-base --is-ancestor agent/sorting main
+```
+
+Exit status `0` means the branch is contained in local `main`. The preferred solution for a repository with a remote is to push the base branch and then use normal cleanup:
+
+```console
+git push origin main
+agentwt cleanup sorting --force-dirty --yes
+```
+
+For a deliberately local-only repository, after confirming the ancestry check returned `0`, bypass the unavailable remote check explicitly:
+
+```console
+agentwt cleanup sorting --force-dirty --force-unmerged --yes
+```
+
+In this specific situation, `--force-unmerged` authorizes bypassing remote verification; it does not imply that the branch failed the local ancestry check. `--force-dirty` is needed only when the worktree still contains generated, ignored, untracked, or modified content that will be deleted.
+
 ### Start from another base branch
 
 ```console
@@ -1023,7 +1215,19 @@ The worktree is intentionally left in a recoverable rebase state. Resolve and co
 
 ### Stop refuses because the PID identity changed
 
-The recorded PID may have been reused after an unclean exit. `agentwt` refuses to signal it. Confirm that the original agent is no longer running, then use `agentwt doctor` to inspect the stale record.
+The recorded PID may have been reused after an unclean exit. `agentwt` never signals a process whose identity differs from the recorded runner. Current builds safely clear that stale runner record when `stop` confirms the mismatch:
+
+```console
+agentwt stop <name>
+```
+
+Expected recovery output is similar to:
+
+```text
+cleared stale runner record for `<name>`; no process was terminated
+```
+
+Cleanup can then proceed normally. Do not use `taskkill`, `kill`, or `Stop-Process` on the reused PID because it may now belong to an unrelated application.
 
 ### Cleanup says the branch is unmerged
 
@@ -1034,7 +1238,15 @@ git fetch origin
 git merge-base --is-ancestor agent/<name> origin/<base>
 ```
 
-Use `--force-unmerged` only if losing the unmerged branch is intentional. Use `--keep-branch` when you want to remove only the worktree.
+If `origin/<base>` does not exist, check whether the repository has a remote and whether the local base was pushed:
+
+```console
+git remote -v
+git merge-base --is-ancestor agent/<name> <base>
+git push origin <base>
+```
+
+Use `--force-unmerged` only if losing the branch is intentional, or after separately proving that it is contained in the local base and the recorded remote reference is intentionally unavailable. Use `--keep-branch` when you want to remove only the worktree.
 
 ### Windows long paths
 
