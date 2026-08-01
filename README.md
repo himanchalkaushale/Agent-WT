@@ -21,6 +21,8 @@
   ·
   <a href="#quick-start"><strong>Quick Start</strong></a>
   ·
+  <a href="#command-cheatsheet"><strong>Cheatsheet</strong></a>
+  ·
   <a href="#command-reference"><strong>Commands</strong></a>
   ·
   <a href="#configuration"><strong>Configuration</strong></a>
@@ -48,8 +50,53 @@ agentwt cleanup auth-refactor --yes
 
 `agentwt` manages worktree creation, local session state, selected configuration migration, terminal launching, agent supervision, synchronization, and guarded cleanup. It never automatically commits, stashes, merges, pushes, resets, or force-pushes.
 
+## Command cheatsheet
+
+<p align="center">
+  <a href="docs/assets/agentwt-cheatsheet.png">
+    <img src="docs/assets/agentwt-cheatsheet.png" alt="agentwt command cheatsheet covering setup, session creation, management, synchronization, cleanup, and safety flags" width="100%" />
+  </a>
+</p>
+
+<p align="center"><sub>Click the image to open the full-resolution version.</sub></p>
+
+<details>
+<summary><strong>Accessible text version</strong></summary>
+
+```console
+# Check and set up
+agentwt doctor
+agentwt init --global --yes
+
+# Start a session (automatic preference: Codex, then Claude)
+agentwt start <name>
+agentwt start <name> --no-launch
+agentwt start <name> --agent codex
+
+# Manage sessions
+agentwt list --status
+agentwt open <name> --agent
+agentwt stop <name>
+
+# Sync safely
+agentwt sync <name> --dry-run
+agentwt sync <name>
+
+# Finish and clean
+agentwt cleanup <name> --dry-run
+agentwt cleanup <name> --yes
+
+# Review before exceptional operations
+git status --short --ignored
+```
+
+Use `--allow-dirty` only after reviewing the dirty source. Use `--force-unmerged` only after confirming that deleting the unmerged branch is safe.
+
+</details>
+
 ## Contents
 
+- [Command cheatsheet](#command-cheatsheet)
 - [Why agentwt](#why-agentwt)
 - [Supported platforms](#supported-platforms)
 - [Requirements](#requirements)
