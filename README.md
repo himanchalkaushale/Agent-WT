@@ -1,8 +1,52 @@
-# agentwt
+<div align="center">
 
-`agentwt` is a native Windows and Linux CLI for running coding agents in isolated Git worktrees. Each session receives its own branch and working directory, while the main checkout remains available for normal development.
+<h1>agentwt</h1>
 
-The tool manages the worktree lifecycle, local session state, selected local configuration files, terminal launching, agent processes, synchronization, and guarded cleanup. Git remains authoritative for worktree registration and branch history.
+<p><strong>Parallel coding agents. Isolated Git worktrees. One safe workflow.</strong></p>
+
+<p>
+  A native Rust CLI that gives every coding task its own branch, worktree,<br />
+  terminal, and supervised agent process—without disrupting your main checkout.
+</p>
+
+<p>
+  <a href="https://github.com/himanchalkaushale/Agent-WT/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/himanchalkaushale/Agent-WT/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/himanchalkaushale/Agent-WT"><img alt="Rust 1.85+" src="https://img.shields.io/badge/Rust-1.85%2B-000000?logo=rust&amp;logoColor=white" /></a>
+  <a href="#supported-platforms"><img alt="Windows and Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2563EB" /></a>
+  <a href="https://github.com/himanchalkaushale/Agent-WT/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/himanchalkaushale/Agent-WT?style=flat&amp;logo=github" /></a>
+</p>
+
+<p>
+  <a href="#installation"><strong>Install</strong></a>
+  ·
+  <a href="#quick-start"><strong>Quick Start</strong></a>
+  ·
+  <a href="#command-reference"><strong>Commands</strong></a>
+  ·
+  <a href="#configuration"><strong>Configuration</strong></a>
+  ·
+  <a href="#safety-guarantees"><strong>Safety</strong></a>
+</p>
+
+</div>
+
+---
+
+> [!TIP]
+> **One repository, many agents, zero shared-workspace collisions.** Start Codex or Claude on independent tasks while Git remains the source of truth for every branch and worktree.
+
+| ⚡ Parallel by design | 🛡️ Safe by default | 🧩 Native integrations |
+|:---|:---|:---|
+| Give every task an independent branch and sibling worktree. | Refuse dirty state, collisions, unsafe paths, and destructive cleanup unless explicitly authorized. | Automatic Codex/Claude detection, Windows Terminal, Konsole, custom terminals, and native process control. |
+
+```console
+agentwt start auth-refactor       # create an isolated worktree and launch an agent
+agentwt start payment-tests       # run another task in parallel
+agentwt list --status             # see every managed session
+agentwt cleanup auth-refactor --yes
+```
+
+`agentwt` manages worktree creation, local session state, selected configuration migration, terminal launching, agent supervision, synchronization, and guarded cleanup. It never automatically commits, stashes, merges, pushes, resets, or force-pushes.
 
 ## Contents
 
