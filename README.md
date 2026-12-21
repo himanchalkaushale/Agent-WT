@@ -136,18 +136,9 @@ Merging is the one step that touches a shared branch, so it is deliberately expl
 
 `agentwt merge` exists, but it is explicit, local only, and refuses to run when the target is dirty or the agent is still working. You still review, commit, choose the target, resolve conflicts, and push.
 
-## Command cheatsheet
-
-<p align="center">
-  <a href="docs/assets/agentwt-cheatsheet.png">
-    <img src="docs/assets/agentwt-cheatsheet.png" alt="agentwt command cheatsheet covering setup, session creation, management, synchronization, cleanup, and safety flags" width="100%" />
-  </a>
-</p>
-
-<p align="center"><sub>Click the image to open the full-resolution version.</sub></p>
 
 <details>
-<summary><strong>Accessible text version</strong></summary>
+<summary><strong>COMMANDS</strong></summary>
 
 ```console
 # Check and set up
