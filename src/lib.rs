@@ -6,6 +6,7 @@ pub mod error;
 pub mod git;
 pub mod migration;
 pub mod platform;
+pub mod pr;
 pub mod session;
 pub mod state;
 pub mod terminal;
