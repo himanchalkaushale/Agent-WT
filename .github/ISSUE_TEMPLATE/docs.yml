@@ -1,0 +1,23 @@
+name: Documentation
+description: Report unclear, wrong, or missing documentation
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is the problem?
+      description: README section, command help, or file path.
+      placeholder: "README, Installation section"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is unclear, wrong, or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording (optional)

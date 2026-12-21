@@ -5,6 +5,10 @@ edition = "2024"
 rust-version = "1.88"
 description = "Safe, cross-platform Git worktrees for coding agents"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/himanchalkaushale/Agent-WT"
+readme = "README.md"
+keywords = ["git", "worktree", "coding-agents", "cli", "automation"]
+categories = ["command-line-utilities", "development-tools"]
 
 [lib]
 name = "agentwt"
