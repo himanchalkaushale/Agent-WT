@@ -1,5 +1,7 @@
 [toolchain]
-channel = "1.85.0"
+# The TUI depends on ratatui 0.30 and time 0.3.55, which require Rust 1.88.
+# Tracking `stable` keeps local builds and the release workflow on the same
+# compiler; `rust-version` in Cargo.toml records the real floor.
+channel = "stable"
 profile = "minimal"
 components = ["clippy", "rustfmt"]
-
