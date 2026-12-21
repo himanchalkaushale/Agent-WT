@@ -1,0 +1,13 @@
+{
+  "name": "agentwt-darwin-x64",
+  "version": "0.1.0",
+  "description": "agentwt binary for macOS x64",
+  "license": "MIT OR Apache-2.0",
+  "os": ["darwin"],
+  "cpu": ["x64"],
+  "files": ["bin/agentwt"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/himanchalkaushale/Agent-WT.git"
+  }
+}
