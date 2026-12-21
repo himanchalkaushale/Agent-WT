@@ -69,6 +69,9 @@ impl NativeTerminal {
     pub fn available(&self) -> bool {
         self.executable.as_deref().is_none_or(executable_exists)
     }
+    pub fn kind(&self) -> &str {
+        &self.kind
+    }
 }
 impl TerminalLauncher for NativeTerminal {
     fn executable(&self) -> Option<&str> {
@@ -175,5 +178,41 @@ fn candidates(dir: PathBuf, exe: &str) -> Vec<PathBuf> {
         ]
     } else {
         vec![dir.join(exe)]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expand_replaces_placeholders_without_splitting() {
+        let value = expand(
+            "{worktree}|{name}|{session_id}",
+            Path::new("/tmp/wt"),
+            "task",
+            "abc",
+        );
+        assert_eq!(value.to_string_lossy(), "/tmp/wt|task|abc");
+    }
+
+    #[test]
+    fn expand_never_panics_on_arbitrary_templates() {
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        for _ in 0..1_000 {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let len = (state % 32) as usize;
+            let mut bytes = Vec::with_capacity(len);
+            for _ in 0..len {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                bytes.push((state & 0xff) as u8);
+            }
+            let template = String::from_utf8_lossy(&bytes);
+            let _ = expand(&template, Path::new("/tmp/wt"), "name", "id");
+        }
     }
 }
