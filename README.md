@@ -14,7 +14,6 @@
   <a href="https://github.com/himanchalkaushale/Agent-WT"><img alt="Rust 1.88+" src="https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&amp;logoColor=white" /></a>
   <a href="#supported-platforms"><img alt="Windows and Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2563EB" /></a>
   <a href="#license"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-2563EB" /></a>
-  <a href="https://www.npmjs.com/package/agentwt"><img alt="npm" src="https://img.shields.io/npm/v/agentwt?logo=npm" /></a>
   <a href="https://github.com/himanchalkaushale/Agent-WT/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/himanchalkaushale/Agent-WT?style=flat&amp;logo=github" /></a>
 </p>
 
@@ -34,9 +33,21 @@
   <a href="#interactive-dashboard"><strong>TUI</strong></a>
   ·
   <a href="#local-web-ui"><strong>Web UI</strong></a>
+  ·
+  <a href="CONTRIBUTING.md"><strong>Contributing</strong></a>
 </p>
 
 </div>
+
+<p align="center">
+  <a href="docs/assets/agentwt-cheatsheet.png">
+    <img src="docs/assets/agentwt-cheatsheet.png" alt="agentwt command cheatsheet" width="100%" />
+  </a>
+</p>
+
+> **Status:** early software, version 0.1.0, for Windows and Linux. The first
+> packaged release is not published yet, so install from source for now.
+> Feedback and contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -46,9 +57,13 @@
 ## Try it
 
 ```console
-# Install (choose one)
+# Install from source (packaged releases are not published yet)
+git clone https://github.com/himanchalkaushale/Agent-WT
+cd Agent-WT
 cargo install --path .
-npm install -g agentwt
+
+# Or install directly from Git:
+# cargo install --git https://github.com/himanchalkaushale/Agent-WT
 
 # Check the environment
 agentwt doctor
@@ -92,7 +107,7 @@ That is the whole loop. Everything else is optional.
 - Git.
 - A CLI coding agent such as Pi, Codex, Claude, Aider, Gemini, or OpenCode.
 - A terminal that can open new windows (Windows Terminal on Windows, Konsole on Linux).
-- Node.js only if you install with npm or build a JavaScript project.
+- Node.js only if you rebuild the web frontend or build a JavaScript project.
 
 ### The 30-second mental model
 
@@ -465,30 +480,31 @@ To build from source:
 - A native Windows MSVC or Linux GNU build environment.
 - Node.js 22 or newer, only if you are rebuilding the web frontend.
 
-To install with npm:
-
-- Node.js 18 or newer.
-
 ## Installation
 
 Install the single `agentwt` executable in a permanent folder that is included in your user `PATH`. Administrator/root access is not required when using the recommended locations below.
 
 > **Important:** Copy only the commands inside code blocks. Text such as `PS C:\>`, `$`, `>`, `>>`, or `›` is a terminal prompt and must not be copied as part of a command.
 
-### Install with npm
+### Install from source
 
-If you have Node.js 18 or newer:
+Packaged releases (release archives, npm, crates.io) are not published yet.
+Until the first release, install from source with Rust 1.88 or newer:
 
 ```console
-npm install -g agentwt
+git clone https://github.com/himanchalkaushale/Agent-WT
+cd Agent-WT
+cargo install --path .
 agentwt --help
 ```
 
-The npm package installs a small launcher plus the binary for your platform. Supported platforms:
+Or install directly from Git without cloning first:
 
-- Windows x64
-- Linux x64 and arm64
-- macOS Intel and Apple Silicon
+```console
+cargo install --git https://github.com/himanchalkaushale/Agent-WT
+```
+
+Supported platforms today: Windows and Linux.
 
 ### Obtain the executable
 
@@ -2979,11 +2995,23 @@ Tagged releases build x86-64 Linux GNU and Windows MSVC archives, then publish a
 
 The npm packages live under `npm/`. The `npm` GitHub Actions workflow builds every supported target, prepares the platform packages, and publishes them when a `v*` tag is pushed. See [`npm/README.md`](npm/README.md) for the manual workflow and the required `NPM_TOKEN` secret.
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
+checks, and the pull request process, and please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). Security issues should be reported
+privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 Licensed under either of:
 
-- [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [MIT license](https://opensource.org/license/mit)
+- [Apache License, Version 2.0](LICENSE-APACHE)
+- [MIT license](LICENSE-MIT)
 
 at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally
+submitted for inclusion in this project by you, as defined in the Apache-2.0
+license, shall be dual licensed as above, without any additional terms or
+conditions.

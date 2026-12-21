@@ -1,0 +1,63 @@
+name: Bug report
+description: Report something that does not work as expected
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not include access tokens, credentials,
+        or private repository contents in this report.
+  - type: input
+    id: version
+    attributes:
+      label: agentwt version
+      description: Output of `agentwt --version`
+      placeholder: "agentwt 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Coding agent involved (if any)
+      placeholder: "Pi, Codex, Claude, Aider, Cursor, Gemini, OpenCode, custom, none"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "agentwt doctor output"
+      description: Paste the output, removing anything private.
+      render: console
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands you ran, in order.
+      placeholder: |
+        1. agentwt start my-task
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the full error message, if any.
+    validations:
+      required: true
