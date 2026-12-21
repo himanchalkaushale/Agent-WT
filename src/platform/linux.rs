@@ -21,12 +21,12 @@ impl super::PlatformPermissions for NativePlatform {
 }
 impl super::ProcessController for NativePlatform {
     fn stop(pid: u32, identity: Option<u64>, _session_id: &str, force: bool) -> Result<()> {
-        if let Some(expected) = identity {
-            if process_identity(pid) != Some(expected) {
-                return Err(Error::Safety(
-                    "runner PID was reused; refusing to signal it".into(),
-                ));
-            }
+        if let Some(expected) = identity
+            && process_identity(pid) != Some(expected)
+        {
+            return Err(Error::Safety(
+                "runner PID was reused; refusing to signal it".into(),
+            ));
         }
         killpg(
             Pid::from_raw(pid as i32),

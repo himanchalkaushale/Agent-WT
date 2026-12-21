@@ -2712,17 +2712,19 @@ fn describe_open_handles(path: &Path) -> String {
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
         return String::new();
     };
-    let mut hint = format!(
+    let hint = format!(
         "another process is holding a file in `{name}` open. Close any editor, terminal, \
 file explorer, or running agent whose working directory is inside it, then retry"
     );
     #[cfg(windows)]
-    {
+    let hint = {
+        let mut hint = hint;
         // Only mention the tool actually present on this machine.
         if which_on_path("handle.exe") {
             hint.push_str(&format!("; find the holder with `handle.exe \"{name}\"`"));
         }
-    }
+        hint
+    };
     hint
 }
 

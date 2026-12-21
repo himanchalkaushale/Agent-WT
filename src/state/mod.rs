@@ -256,22 +256,20 @@ fn migrate_state(value: &mut serde_json::Value) {
 /// `ErrorKind::WouldBlock` check silently turns ordinary lock contention into
 /// a hard I/O error.
 fn is_lock_contention(error: &std::io::Error) -> bool {
-    if error.kind() == std::io::ErrorKind::WouldBlock {
-        return true;
-    }
     #[cfg(windows)]
     {
         const ERROR_LOCK_VIOLATION: i32 = 33;
         const ERROR_SHARING_VIOLATION: i32 = 32;
         const ERROR_IO_PENDING: i32 = 997;
-        matches!(
-            error.raw_os_error(),
-            Some(ERROR_LOCK_VIOLATION) | Some(ERROR_SHARING_VIOLATION) | Some(ERROR_IO_PENDING)
-        )
+        error.kind() == std::io::ErrorKind::WouldBlock
+            || matches!(
+                error.raw_os_error(),
+                Some(ERROR_LOCK_VIOLATION) | Some(ERROR_SHARING_VIOLATION) | Some(ERROR_IO_PENDING)
+            )
     }
     #[cfg(not(windows))]
     {
-        false
+        error.kind() == std::io::ErrorKind::WouldBlock
     }
 }
 
