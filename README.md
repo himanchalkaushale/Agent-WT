@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>agentwt</h1>
+<img src="docs/assets/agentwt-logo.png" alt="agentwt" width="224" />
 
 <p><strong>Parallel coding agents. Isolated Git worktrees. One safe workflow.</strong></p>
 
@@ -13,6 +13,8 @@
   <a href="https://github.com/himanchalkaushale/Agent-WT/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/himanchalkaushale/Agent-WT/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/himanchalkaushale/Agent-WT"><img alt="Rust 1.88+" src="https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&amp;logoColor=white" /></a>
   <a href="#supported-platforms"><img alt="Windows and Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2563EB" /></a>
+  <a href="#license"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-2563EB" /></a>
+  <a href="https://www.npmjs.com/package/agentwt"><img alt="npm" src="https://img.shields.io/npm/v/agentwt?logo=npm" /></a>
   <a href="https://github.com/himanchalkaushale/Agent-WT/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/himanchalkaushale/Agent-WT?style=flat&amp;logo=github" /></a>
 </p>
 
@@ -28,6 +30,10 @@
   <a href="#configuration"><strong>Configuration</strong></a>
   ·
   <a href="#safety-guarantees"><strong>Safety</strong></a>
+  ·
+  <a href="#interactive-dashboard"><strong>TUI</strong></a>
+  ·
+  <a href="#local-web-ui"><strong>Web UI</strong></a>
 </p>
 
 </div>
@@ -37,20 +43,31 @@
 > [!TIP]
 > **One repository, many agents, zero shared-workspace collisions.** Start Pi, Codex, Claude, Aider, Cursor, Gemini, OpenCode, or any other CLI agent on independent tasks while Git remains the source of truth for every branch and worktree.
 
+## Try it
+
+```console
+# Install (choose one)
+cargo install --path .
+npm install -g agentwt
+
+# Check the environment
+agentwt doctor
+
+# Start a task in an isolated worktree
+agentwt start auth-refactor
+
+# Review, merge, and clean up
+agentwt diff auth-refactor --stat
+agentwt merge auth-refactor --into main --preview
+agentwt merge auth-refactor --into main
+agentwt cleanup auth-refactor --yes
+```
+
+## Why agentwt?
+
 | ⚡ Parallel by design | 🛡️ Safe by default | 🧩 Native integrations |
 |:---|:---|:---|
 | Give every task an independent branch and sibling worktree. | Refuse dirty state, collisions, unsafe paths, and destructive cleanup unless explicitly authorized. | Automatic detection for Pi, Codex, Claude, Aider, Cursor, Gemini, OpenCode, and more; Windows Terminal, Konsole, custom terminals, and native process control. |
-
-```console
-agentwt start auth-refactor       # create an isolated worktree and launch an agent
-agentwt start payment-tests       # run another task in parallel
-agentwt list --status             # see every managed session
-agentwt diff auth-refactor --stat # review what the agent changed
-agentwt merge auth-refactor --into main --preview   # check for conflicts first
-agentwt merge auth-refactor --into main             # merge locally
-agentwt push auth-refactor --into main              # publish when you are ready
-agentwt cleanup auth-refactor --yes
-```
 
 `agentwt` manages worktree creation, local session state, selected configuration migration, terminal launching, agent supervision, synchronization, guarded cleanup, and explicit local merges. It never automatically commits, stashes, pushes, resets, or force-pushes, with one exception: when a repository has no commits yet, `agentwt start` creates the initial commit so it has a base to branch from.
 
@@ -2961,3 +2978,12 @@ Tagged releases build x86-64 Linux GNU and Windows MSVC archives, then publish a
 ### npm publishing
 
 The npm packages live under `npm/`. The `npm` GitHub Actions workflow builds every supported target, prepares the platform packages, and publishes them when a `v*` tag is pushed. See [`npm/README.md`](npm/README.md) for the manual workflow and the required `NPM_TOKEN` secret.
+
+## License
+
+Licensed under either of:
+
+- [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- [MIT license](https://opensource.org/license/mit)
+
+at your option.
