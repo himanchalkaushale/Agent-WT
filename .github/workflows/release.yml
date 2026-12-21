@@ -41,7 +41,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: Compress-Archive target/${{ matrix.target }}/release/agentwt.exe agentwt-${{ github.ref_name }}-${{ matrix.target }}.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: agentwt-${{ matrix.target }}
           path: agentwt-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.archive }}
