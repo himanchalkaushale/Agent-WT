@@ -10,6 +10,7 @@ pub mod pr;
 pub mod session;
 pub mod state;
 pub mod terminal;
+pub mod web;
 pub mod worktree;
 
 pub use error::{Error, Result};
