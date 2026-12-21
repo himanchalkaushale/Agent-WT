@@ -56,6 +56,9 @@ impl Git {
     pub fn command(&self, cwd: &Path, args: &[&str]) -> Result<Vec<u8>> {
         self.run(cwd, &args.iter().map(OsString::from).collect::<Vec<_>>())
     }
+    pub fn executable(&self) -> &OsStr {
+        &self.executable
+    }
     pub fn text(&self, cwd: &Path, args: &[&str]) -> Result<String> {
         Ok(String::from_utf8_lossy(&self.command(cwd, args)?)
             .trim()
@@ -64,6 +67,20 @@ impl Git {
     pub fn success(&self, cwd: &Path, args: &[OsString]) -> Result<bool> {
         let output = self.runner.output(&self.executable, args, Some(cwd))?;
         Ok(output.status.success())
+    }
+    /// Runs Git and returns the raw output without treating a non-zero exit
+    /// status as an error. Use this for commands such as
+    /// `merge-tree --write-tree` where exit code 1 carries information.
+    pub fn raw_output(&self, cwd: &Path, args: &[&str]) -> Result<Output> {
+        let args: Vec<OsString> = args.iter().map(OsString::from).collect();
+        self.runner
+            .output(&self.executable, &args, Some(cwd))
+            .map_err(|e| match e {
+                Error::Io(io) if io.kind() == std::io::ErrorKind::NotFound => {
+                    Error::MissingExecutable(self.executable.to_string_lossy().into())
+                }
+                other => other,
+            })
     }
 }
 impl GitBackend for Git {
@@ -167,5 +184,24 @@ mod tests {
         assert_eq!(w.len(), 2);
         assert_eq!(w[0].branch.as_deref(), Some("main"));
         assert!(w[1].detached);
+    }
+
+    #[test]
+    fn porcelain_parser_never_panics_on_arbitrary_bytes() {
+        let mut state = 0xdead_beef_cafe_babeu64;
+        for _ in 0..2_000 {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let len = (state % 64) as usize;
+            let mut bytes = Vec::with_capacity(len);
+            for _ in 0..len {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                bytes.push((state & 0xff) as u8);
+            }
+            let _ = parse_porcelain(&bytes);
+        }
     }
 }

@@ -11,6 +11,8 @@ use crate::{
 };
 
 pub trait ConfigMigrator {
+    /// Lists the local-only files that would be copied, without copying them.
+    fn discover(&self, source: &Path) -> Result<Vec<PathBuf>>;
     fn migrate(&self, source: &Path, destination: &Path) -> Result<Vec<PathBuf>>;
 }
 pub struct LocalConfigMigrator<'a> {
@@ -18,7 +20,7 @@ pub struct LocalConfigMigrator<'a> {
 }
 
 impl ConfigMigrator for LocalConfigMigrator<'_> {
-    fn migrate(&self, source: &Path, destination: &Path) -> Result<Vec<PathBuf>> {
+    fn discover(&self, source: &Path) -> Result<Vec<PathBuf>> {
         let mut output = self.git.run(
             source,
             &[
@@ -46,6 +48,11 @@ impl ConfigMigrator for LocalConfigMigrator<'_> {
             .collect::<Vec<_>>();
         candidates.sort();
         candidates.dedup();
+        Ok(candidates)
+    }
+
+    fn migrate(&self, source: &Path, destination: &Path) -> Result<Vec<PathBuf>> {
+        let candidates = self.discover(source)?;
         let mut created = vec![];
         for relative in candidates {
             let from = source.join(&relative);
@@ -69,7 +76,7 @@ impl ConfigMigrator for LocalConfigMigrator<'_> {
                 )));
             }
             if let Some(parent) = to.parent() {
-                crate::platform::secure_dir(parent)?;
+                crate::platform::ensure_dir(parent)?;
             }
             let tmp = to.with_extension(format!("agentwt-{}.tmp", std::process::id()));
             if let Err(e) = fs::copy(&from, &tmp).and_then(|_| fs::rename(&tmp, &to)) {
@@ -125,5 +132,31 @@ mod tests {
         assert!(selected(Path::new(".env.local")));
         assert!(selected(Path::new(".claude/settings.local.json")));
         assert!(!selected(Path::new("src/a.rs")));
+    }
+
+    #[test]
+    fn safe_relative_never_accepts_escapes() {
+        let mut state = 0x1234_5678_9abc_def0u64;
+        for _ in 0..2_000 {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let len = (state % 24) as usize;
+            let mut bytes = Vec::with_capacity(len);
+            for _ in 0..len {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                bytes.push((state & 0xff) as u8);
+            }
+            let path = PathBuf::from(String::from_utf8_lossy(&bytes).into_owned());
+            if let Some(safe) = safe_relative(path) {
+                assert!(!safe.is_absolute());
+                assert!(
+                    safe.components()
+                        .all(|c| matches!(c, std::path::Component::Normal(_)))
+                );
+            }
+        }
     }
 }

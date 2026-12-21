@@ -18,12 +18,12 @@ impl super::ProcessController for NativePlatform {
             Foundation::CloseHandle,
             System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION},
         };
-        if let Some(expected) = identity {
-            if process_identity(pid) != Some(expected) {
-                return Err(Error::Safety(
-                    "runner PID was reused; refusing to terminate it".into(),
-                ));
-            }
+        if let Some(expected) = identity
+            && process_identity(pid) != Some(expected)
+        {
+            return Err(Error::Safety(
+                "runner PID was reused; refusing to terminate it".into(),
+            ));
         }
         unsafe {
             let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);

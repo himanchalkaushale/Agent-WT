@@ -1,0 +1,40 @@
+{
+  "name": "agentwt",
+  "version": "0.1.0",
+  "description": "Safe, cross-platform Git worktrees for coding agents",
+  "license": "MIT OR Apache-2.0",
+  "bin": {
+    "agentwt": "bin/agentwt.js"
+  },
+  "files": [
+    "bin/agentwt.js",
+    "README.md"
+  ],
+  "optionalDependencies": {
+    "agentwt-win32-x64": "0.1.0",
+    "agentwt-linux-x64": "0.1.0",
+    "agentwt-linux-arm64": "0.1.0",
+    "agentwt-darwin-x64": "0.1.0",
+    "agentwt-darwin-arm64": "0.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/himanchalkaushale/Agent-WT.git"
+  },
+  "homepage": "https://github.com/himanchalkaushale/Agent-WT",
+  "bugs": {
+    "url": "https://github.com/himanchalkaushale/Agent-WT/issues"
+  },
+  "keywords": [
+    "git",
+    "worktree",
+    "worktrees",
+    "ai",
+    "agent",
+    "coding-agent",
+    "cli"
+  ]
+}
