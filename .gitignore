@@ -109,3 +109,14 @@ $RECYCLE.BIN/
 /.cargo/config.local.toml
 /.cargo/credentials
 /.cargo/credentials.toml
+
+# -----------------------------------------------------------------------------
+# Web frontend build artifacts
+# -----------------------------------------------------------------------------
+/web/node_modules/
+/web/dist/
+
+# -----------------------------------------------------------------------------
+# npm platform binaries (created by npm/scripts/prepare.js)
+# -----------------------------------------------------------------------------
+/npm/agentwt-*/bin/
