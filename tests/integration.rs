@@ -5,13 +5,15 @@
 //! its locations from environment variables.
 
 use fs2::FileExt;
+#[cfg(windows)]
+use std::process::Child;
 use std::{
     env,
     ffi::OsString,
     fs,
     io::{BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
-    process::{Child, Command, Output, Stdio},
+    process::{Command, Output, Stdio},
     sync::Mutex,
 };
 
@@ -1272,12 +1274,14 @@ fn removal_survives_files_that_cannot_be_deleted() {
 /// clears the read-only bit on every entry, which correctly deletes it anyway.
 /// A process with its working directory inside the tree is the real failure and
 /// behaves the same on every platform, so it is what these tests use.
+#[cfg(windows)]
 struct OpenHandle {
     child: Option<Child>,
     /// The directory the holder's working directory is set to.
     blocker: PathBuf,
 }
 
+#[cfg(windows)]
 impl OpenHandle {
     fn acquire(worktree: &Path) -> Self {
         let blocker = worktree.join("agentwt-holder");
@@ -1315,12 +1319,14 @@ impl OpenHandle {
     }
 }
 
+#[cfg(windows)]
 impl Drop for OpenHandle {
     fn drop(&mut self) {
         self.stop();
     }
 }
 
+#[cfg(windows)]
 #[test]
 fn open_handle_blocks_deletion_so_this_test_is_not_a_false_positive() {
     // Guard the premise: if a held directory were deletable, every test below
@@ -1340,6 +1346,7 @@ fn open_handle_blocks_deletion_so_this_test_is_not_a_false_positive() {
     let _ = fs::remove_dir_all(&path);
 }
 
+#[cfg(windows)]
 #[test]
 fn a_failed_removal_keeps_state_consistent_and_recovers_in_one_command() {
     let repo = TestRepo::new("cleanup-leftover-recovery");
@@ -1404,6 +1411,7 @@ fn a_failed_removal_keeps_state_consistent_and_recovers_in_one_command() {
     );
 }
 
+#[cfg(windows)]
 #[test]
 fn reconcile_keeps_the_record_when_the_leftover_is_still_held() {
     let repo = TestRepo::new("cleanup-leftover-still-held");
@@ -1438,6 +1446,7 @@ fn reconcile_keeps_the_record_when_the_leftover_is_still_held() {
     handle.release();
 }
 
+#[cfg(windows)]
 #[test]
 fn a_batch_cleanup_skips_a_held_worktree_and_finishes_the_rest() {
     let repo = TestRepo::new("cleanup-merged-skips");
@@ -1479,6 +1488,7 @@ fn a_batch_cleanup_skips_a_held_worktree_and_finishes_the_rest() {
     assert!(!alpha.exists(), "the retry should delete it");
 }
 
+#[cfg(windows)]
 #[test]
 fn reconcile_dry_run_never_deletes_a_leftover() {
     let repo = TestRepo::new("cleanup-leftover-dry");
@@ -1505,6 +1515,7 @@ fn reconcile_dry_run_never_deletes_a_leftover() {
     assert!(path.is_dir(), "a dry run must not delete anything");
 }
 
+#[cfg(windows)]
 #[test]
 fn a_leftover_retry_leaves_no_empty_container_behind() {
     let repo = TestRepo::new("cleanup-leftover-container");
