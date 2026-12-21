@@ -64,7 +64,7 @@ jobs:
           fi
       - name: Prepare package
         run: node npm/scripts/prepare.js
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.package }}
           path: npm/${{ matrix.package }}
