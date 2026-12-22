@@ -45,8 +45,8 @@
   </a>
 </p>
 
-> **Status:** early software, version 0.1.0, for Windows and Linux. The first
-> packaged release is not published yet, so install from source for now.
+> **Status:** early software, version 0.1.0, for Windows and Linux. Download the
+> release archive or install from source. See [Releases](https://github.com/himanchalkaushale/Agent-WT/releases).
 > Feedback and contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
@@ -57,7 +57,7 @@
 ## Try it
 
 ```console
-# Install from source (packaged releases are not published yet)
+# Install from source (or download the v0.1.0 release archive)
 git clone https://github.com/himanchalkaushale/Agent-WT
 cd Agent-WT
 cargo install --path .
